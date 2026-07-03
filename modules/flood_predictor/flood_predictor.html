@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌊 AI 洪水预测模型 — 数理未来·少年领航</title>
+<style>
+  :root {
+    --primary: #1565C0;
+    --primary-light: #1976D2;
+    --accent: #0288D1;
+    --danger: #C62828;
+    --success: #2E7D32;
+    --warning: #F57F17;
+    --bg: #F0F4FF;
+    --card: #FFFFFF;
+    --text: #1A237E;
+    --text2: #455A64;
+    --border: #CFD8DC;
+    --flood-color: #E53935;
+    --safe-color: #43A047;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'PingFang SC', 'Microsoft YaHei', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* Header */
+  .header {
+    background: linear-gradient(135deg, #0D47A1 0%, #1565C0 40%, #0288D1 100%);
+    color: white;
+    padding: 24px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 4px 20px rgba(13,71,161,0.3);
+  }
+  .header-title { font-size: 22px; font-weight: 700; }
+  .header-sub { font-size: 13px; opacity: 0.85; margin-top: 4px; }
+  .badge {
+    background: rgba(255,255,255,0.2);
+    border: 1px solid rgba(255,255,255,0.4);
+    border-radius: 20px;
+    padding: 6px 16px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  /* Layout */
+  .main { display: grid; grid-template-columns: 340px 1fr; gap: 20px; padding: 24px 32px; max-width: 1400px; margin: 0 auto; }
+
+  /* Cards */
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    border: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* Feature checkboxes */
+  .feature-list { display: flex; flex-direction: column; gap: 10px; }
+  .feature-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    cursor: pointer;
+    transition: all 0.2s;
+    user-select: none;
+  }
+  .feature-item:hover { border-color: var(--accent); background: #E3F2FD; }
+  .feature-item.selected { border-color: var(--primary); background: #E8EAF6; }
+  .feature-item input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--primary); cursor: pointer; }
+  .feature-name { font-size: 13px; font-weight: 600; color: var(--text); flex: 1; }
+  .feature-desc { font-size: 11px; color: var(--text2); }
+  .feature-importance {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .imp-high { background: #E53935; }
+  .imp-med  { background: #FB8C00; }
+  .imp-low  { background: #43A047; }
+
+  /* Parameters */
+  .param-row { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .param-label { font-size: 12px; font-weight: 600; color: var(--text2); width: 130px; flex-shrink: 0; }
+  .param-row input[type="range"] { flex: 1; accent-color: var(--primary); }
+  .param-val {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--primary);
+    min-width: 36px;
+    text-align: center;
+  }
+
+  /* Train button */
+  .btn-train {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, #1565C0, #0288D1);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 15px rgba(21,101,192,0.3);
+    letter-spacing: 0.5px;
+  }
+  .btn-train:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(21,101,192,0.4); }
+  .btn-train:active { transform: translateY(0); }
+  .btn-train:disabled { background: #B0BEC5; box-shadow: none; cursor: not-allowed; }
+
+  /* Accuracy gauge */
+  .accuracy-display {
+    text-align: center;
+    padding: 24px 20px;
+    background: linear-gradient(135deg, #F8F9FE, #EEF2FF);
+    border-radius: 14px;
+    border: 1.5px solid #C5CAE9;
+    margin-bottom: 16px;
+  }
+  .accuracy-ring {
+    width: 130px;
+    height: 130px;
+    margin: 0 auto 12px;
+    position: relative;
+  }
+  .accuracy-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .ring-bg { fill: none; stroke: #E8EAF6; stroke-width: 12; }
+  .ring-fill { fill: none; stroke-width: 12; stroke-linecap: round; transition: stroke-dashoffset 1s ease, stroke 0.5s; }
+  .accuracy-number {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--primary);
+    line-height: 1;
+  }
+  .accuracy-label { font-size: 11px; color: var(--text2); margin-top: 2px; font-weight: 600; }
+  .accuracy-title { font-size: 13px; color: var(--text2); margin-bottom: 4px; }
+  .accuracy-grade {
+    display: inline-block;
+    padding: 5px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-top: 8px;
+  }
+  .grade-excellent { background: #E8F5E9; color: #2E7D32; border: 1.5px solid #A5D6A7; }
+  .grade-good      { background: #E3F2FD; color: #1565C0; border: 1.5px solid #90CAF9; }
+  .grade-poor      { background: #FFF3E0; color: #E65100; border: 1.5px solid #FFCC80; }
+  .grade-bad       { background: #FFEBEE; color: #C62828; border: 1.5px solid #EF9A9A; }
+
+  /* Stats grid */
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+  .stat-box {
+    background: var(--bg);
+    border-radius: 10px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    text-align: center;
+  }
+  .stat-val { font-size: 22px; font-weight: 800; color: var(--primary); }
+  .stat-lbl { font-size: 11px; color: var(--text2); font-weight: 600; margin-top: 2px; }
+
+  /* Confusion matrix */
+  .confusion-matrix {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    margin-top: 8px;
+  }
+  .confusion-matrix th {
+    background: #E8EAF6;
+    padding: 8px 10px;
+    font-weight: 700;
+    color: var(--primary);
+    text-align: center;
+    border: 1px solid #C5CAE9;
+  }
+  .confusion-matrix td {
+    padding: 10px;
+    text-align: center;
+    border: 1px solid var(--border);
+    font-weight: 700;
+    font-size: 18px;
+  }
+  .cm-tp { background: #E8F5E9; color: #2E7D32; }
+  .cm-tn { background: #E8F5E9; color: #2E7D32; }
+  .cm-fp { background: #FFEBEE; color: #C62828; }
+  .cm-fn { background: #FFEBEE; color: #C62828; }
+
+  /* Feature importance chart */
+  .importance-bar-wrap { margin-bottom: 8px; }
+  .importance-bar-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    margin-bottom: 4px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .importance-bar-bg {
+    background: #E8EAF6;
+    border-radius: 4px;
+    height: 10px;
+    overflow: hidden;
+  }
+  .importance-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    background: linear-gradient(90deg, #1565C0, #0288D1);
+    transition: width 0.8s ease;
+  }
+
+  /* Prediction panel */
+  .predict-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+  .predict-input-group label { font-size: 11px; font-weight: 700; color: var(--text2); display: block; margin-bottom: 5px; }
+  .predict-input-group input[type="range"] { width: 100%; accent-color: var(--accent); }
+  .predict-input-group .val-display {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--primary);
+    text-align: right;
+  }
+
+  .predict-result {
+    padding: 20px;
+    border-radius: 14px;
+    text-align: center;
+    font-size: 20px;
+    font-weight: 800;
+    transition: all 0.4s;
+    border: 2px solid transparent;
+  }
+  .predict-flood {
+    background: linear-gradient(135deg, #FFEBEE, #FFCDD2);
+    color: var(--flood-color);
+    border-color: #EF9A9A;
+  }
+  .predict-safe {
+    background: linear-gradient(135deg, #E8F5E9, #C8E6C9);
+    color: var(--safe-color);
+    border-color: #A5D6A7;
+  }
+  .predict-pending {
+    background: #F5F5F5;
+    color: #90A4AE;
+    border-color: #CFD8DC;
+  }
+
+  /* Decision path */
+  .decision-path {
+    background: #F8F9FE;
+    border-radius: 10px;
+    padding: 14px;
+    font-size: 12px;
+    line-height: 1.8;
+    border: 1px solid #C5CAE9;
+    max-height: 180px;
+    overflow-y: auto;
+  }
+  .path-step { color: var(--text2); }
+  .path-step span { font-weight: 700; color: var(--primary); }
+  .path-yes { color: var(--flood-color); font-weight: 700; }
+  .path-no  { color: var(--safe-color); font-weight: 700; }
+
+  /* Training animation */
+  .training-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(13,71,161,0.7);
+    backdrop-filter: blur(4px);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 20px;
+    color: white;
+  }
+  .training-overlay.active { display: flex; }
+  .train-spinner {
+    width: 60px; height: 60px;
+    border: 5px solid rgba(255,255,255,0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .train-msg { font-size: 18px; font-weight: 700; }
+  .train-progress {
+    width: 300px;
+    height: 8px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .train-bar {
+    height: 100%;
+    background: white;
+    border-radius: 4px;
+    transition: width 0.2s;
+  }
+
+  /* Chart canvas */
+  canvas { border-radius: 10px; }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+  .tab {
+    padding: 8px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1.5px solid var(--border);
+    background: white;
+    color: var(--text2);
+    transition: all 0.2s;
+  }
+  .tab.active { background: var(--primary); color: white; border-color: var(--primary); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Insight box */
+  .insight-box {
+    background: #FFF8E1;
+    border: 1.5px solid #FFD54F;
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 12.5px;
+    line-height: 1.7;
+    color: #5D4037;
+    margin-top: 14px;
+  }
+  .insight-box strong { color: #E65100; }
+
+  /* Tooltip */
+  [data-tip] { position: relative; cursor: help; }
+  [data-tip]:hover::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: 120%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1A237E;
+    color: white;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 11px;
+    white-space: nowrap;
+    z-index: 10;
+    pointer-events: none;
+  }
+
+  /* Concept chips */
+  .concept-chip {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    margin: 3px 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .chip-blue   { background: #E3F2FD; color: #1565C0; border: 1px solid #90CAF9; }
+  .chip-red    { background: #FFEBEE; color: #C62828; border: 1px solid #EF9A9A; }
+  .chip-green  { background: #E8F5E9; color: #2E7D32; border: 1px solid #A5D6A7; }
+  .chip-orange { background: #FFF3E0; color: #E65100; border: 1px solid #FFCC80; }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .main { grid-template-columns: 1fr; padding: 16px; }
+  }
+
+  .right-col > div { margin-bottom: 0; }
+  .right-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 700px) { .right-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="header-title">🌊 AI 洪水预测模型</div>
+    <div class="header-sub">AI 交互式教学演示平台</div>
+  </div>
+  <div class="badge">🤖 教学演示版</div>
+</div>
+
+<!-- 训练动画遮罩 -->
+<div class="training-overlay" id="trainingOverlay">
+  <div class="train-spinner"></div>
+  <div class="train-msg" id="trainMsg">🔄 模型训练中...</div>
+  <div class="train-progress"><div class="train-bar" id="trainBar" style="width:0%"></div></div>
+</div>
+
+<div class="main">
+  <!-- LEFT: 配置面板 -->
+  <div class="left-col">
+
+    <!-- 特征选择 -->
+    <div class="card">
+      <div class="card-title">🧬 选择输入特征 (Features)</div>
+      <div class="feature-list" id="featureList">
+        <label class="feature-item selected" data-feature="rainfall_3day">
+          <input type="checkbox" checked value="rainfall_3day">
+          <div class="feature-importance imp-high" data-tip="与洪水高度相关"></div>
+          <div>
+            <div class="feature-name">☁️ 3日累积降雨量</div>
+            <div class="feature-desc">过去3天的总降雨量 (mm)</div>
+          </div>
+        </label>
+        <label class="feature-item selected" data-feature="river_level">
+          <input type="checkbox" checked value="river_level">
+          <div class="feature-importance imp-high" data-tip="与洪水高度相关"></div>
+          <div>
+            <div class="feature-name">🌊 河流当前水位</div>
+            <div class="feature-desc">实时水位高度 (m)</div>
+          </div>
+        </label>
+        <label class="feature-item selected" data-feature="soil_moisture">
+          <input type="checkbox" checked value="soil_moisture">
+          <div class="feature-importance imp-med" data-tip="与洪水中度相关"></div>
+          <div>
+            <div class="feature-name">🌱 土壤湿度</div>
+            <div class="feature-desc">地表土壤含水率 (%)</div>
+          </div>
+        </label>
+        <label class="feature-item selected" data-feature="upstream_flow">
+          <input type="checkbox" checked value="upstream_flow">
+          <div class="feature-importance imp-high" data-tip="与洪水高度相关"></div>
+          <div>
+            <div class="feature-name">💧 上游水流量</div>
+            <div class="feature-desc">上游河段流量 (m³/s)</div>
+          </div>
+        </label>
+        <label class="feature-item" data-feature="historical_floods">
+          <input type="checkbox" value="historical_floods">
+          <div class="feature-importance imp-low" data-tip="参考价值有限"></div>
+          <div>
+            <div class="feature-name">📋 历史洪水次数</div>
+            <div class="feature-desc">近5年发生洪水次数</div>
+          </div>
+        </label>
+        <label class="feature-item selected" data-feature="elevation">
+          <input type="checkbox" checked value="elevation">
+          <div class="feature-importance imp-med" data-tip="地势越低越危险"></div>
+          <div>
+            <div class="feature-name">⛰️ 地区海拔</div>
+            <div class="feature-desc">该地点相对海拔 (m)</div>
+          </div>
+        </label>
+        <label class="feature-item" data-feature="drainage_quality">
+          <input type="checkbox" value="drainage_quality">
+          <div class="feature-importance imp-med" data-tip="排水好可减少洪涝"></div>
+          <div>
+            <div class="feature-name">🏗️ 排水系统质量</div>
+            <div class="feature-desc">基础设施评分 (1-10)</div>
+          </div>
+        </label>
+        <label class="feature-item" data-feature="temp">
+          <input type="checkbox" value="temp">
+          <div class="feature-importance imp-low" data-tip="关联性较弱，可能造成噪声"></div>
+          <div>
+            <div class="feature-name">🌡️ 当日气温</div>
+            <div class="feature-desc">日平均气温 (°C)</div>
+          </div>
+        </label>
+      </div>
+    </div>
+
+    <!-- 训练参数 -->
+    <div class="card">
+      <div class="card-title">⚙️ 训练参数</div>
+
+      <div class="param-row">
+        <span class="param-label" data-tip="树越深，模型越复杂">最大树深度</span>
+        <input type="range" id="maxDepth" min="1" max="10" value="4" oninput="updateParam('maxDepth','maxDepthVal',this.value)">
+        <span class="param-val" id="maxDepthVal">4</span>
+      </div>
+
+      <div class="param-row">
+        <span class="param-label" data-tip="训练数据占比，其余用于测试">训练集比例</span>
+        <input type="range" id="trainRatio" min="50" max="90" step="5" value="70" oninput="updateParam('trainRatio','trainRatioVal',this.value,'%')">
+        <span class="param-val" id="trainRatioVal">70%</span>
+      </div>
+
+      <div class="param-row">
+        <span class="param-label" data-tip="每个叶节点最少样本数，防过拟合">叶节点最小样本</span>
+        <input type="range" id="minLeaf" min="1" max="20" value="5" oninput="updateParam('minLeaf','minLeafVal',this.value)">
+        <span class="param-val" id="minLeafVal">5</span>
+      </div>
+
+      <button class="btn-train" id="trainBtn" onclick="trainModel()">
+        🚀 开始训练模型
+      </button>
+    </div>
+
+    <!-- 学习提示 -->
+    <div class="card" style="background: linear-gradient(135deg,#E8EAF6,#EEF2FF)">
+      <div class="card-title">💡 AI 学习要点</div>
+      <div style="font-size:12px;line-height:1.8;color:var(--text2)">
+        <span class="concept-chip chip-blue">🎯 特征选择</span>
+        <span class="concept-chip chip-red">⚠️ 过拟合</span>
+        <span class="concept-chip chip-orange">📉 欠拟合</span>
+        <span class="concept-chip chip-green">✅ 泛化能力</span>
+        <br><br>
+        <strong>🔴 过拟合</strong>：树深度过大，模型把训练数据的噪声也"记住"了，在测试集表现差。<br><br>
+        <strong>🟡 欠拟合</strong>：特征太少或树太浅，模型学不到规律。<br><br>
+        <strong>💚 合格区间</strong>：测试集准确率 <strong>70%–90%</strong>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT: 结果展示 -->
+  <div class="right-col">
+
+    <div class="right-grid">
+      <!-- 准确率 -->
+      <div class="card">
+        <div class="card-title">📊 模型准确率</div>
+        <div class="accuracy-display">
+          <div class="accuracy-ring">
+            <svg viewBox="0 0 100 100">
+              <circle class="ring-bg" cx="50" cy="50" r="40"/>
+              <circle class="ring-fill" id="ringFill" cx="50" cy="50" r="40"
+                stroke="#1565C0"
+                stroke-dasharray="251.2"
+                stroke-dashoffset="251.2"/>
+            </svg>
+            <div class="accuracy-number" id="accNum">--</div>
+          </div>
+          <div class="accuracy-title">测试集准确率</div>
+          <div id="accGrade" class="accuracy-grade grade-poor" style="display:none"></div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-val" id="precVal">--</div>
+            <div class="stat-lbl">精确率<br>Precision</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="recallVal">--</div>
+            <div class="stat-lbl">召回率<br>Recall</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="trainAccVal">--</div>
+            <div class="stat-lbl">训练集准确率</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="sampleVal">--</div>
+            <div class="stat-lbl">测试样本数</div>
+          </div>
+        </div>
+
+        <div id="overfitWarn" style="display:none" class="insight-box">
+          ⚠️ <strong>检测到过拟合！</strong>训练集准确率比测试集高很多，说明模型把训练数据"记住了"，但对新数据预测效果差。<br>
+          <strong>建议</strong>：减小"最大树深度"或增加"叶节点最小样本"。
+        </div>
+        <div id="underfitWarn" style="display:none" class="insight-box" style="background:#FFF3E0;border-color:#FFD54F">
+          📉 <strong>模型可能欠拟合！</strong>准确率偏低，说明模型没有学到足够的规律。<br>
+          <strong>建议</strong>：增加更多相关特征，或适当增大树的深度。
+        </div>
+      </div>
+
+      <!-- 混淆矩阵 -->
+      <div class="card">
+        <div class="card-title">🔢 混淆矩阵 (Confusion Matrix)</div>
+        <table class="confusion-matrix" id="confMatrix">
+          <tr>
+            <th></th><th>预测: 无洪水</th><th>预测: 发生洪水</th>
+          </tr>
+          <tr>
+            <th>实际: 无洪水</th>
+            <td class="cm-tn" id="cm-tn">--</td>
+            <td class="cm-fp" id="cm-fp">--</td>
+          </tr>
+          <tr>
+            <th>实际: 发生洪水</th>
+            <td class="cm-fn" id="cm-fn">--</td>
+            <td class="cm-tp" id="cm-tp">--</td>
+          </tr>
+        </table>
+        <div style="font-size:11px;color:var(--text2);margin-top:10px;line-height:1.7">
+          🟢 <strong>真负例(TN)</strong>: 正确预测"无洪水"<br>
+          🟢 <strong>真正例(TP)</strong>: 正确预测"发生洪水"<br>
+          🔴 <strong>假正例(FP)</strong>: 误报洪水（虚惊一场）<br>
+          🔴 <strong>假负例(FN)</strong>: 漏报洪水（最危险！）
+        </div>
+
+        <!-- 特征重要性 -->
+        <div style="margin-top:16px">
+          <div class="card-title" style="margin-bottom:10px">📈 特征重要性排名</div>
+          <div id="importanceChart"></div>
+          <div id="importanceEmpty" style="font-size:12px;color:#90A4AE;text-align:center;padding:20px">
+            训练完成后显示
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 预测演示 -->
+    <div class="card" style="margin-top:16px">
+      <div class="card-title">🔮 单点预测演示</div>
+      <div id="predictEmpty" style="font-size:13px;color:#90A4AE;text-align:center;padding:30px">
+        请先训练模型，再进行预测演示 👆
+      </div>
+      <div id="predictPanel" style="display:none">
+        <div class="predict-row" id="predictControls"></div>
+        <div class="predict-result predict-pending" id="predictResult">
+          🌤️ 调整参数后点击预测
+        </div>
+        <button onclick="runPredict()" style="
+          width:100%;margin-top:12px;padding:10px;
+          background:linear-gradient(135deg,#00796B,#00ACC1);
+          color:white;border:none;border-radius:10px;
+          font-size:14px;font-weight:700;cursor:pointer;
+        ">🔍 预测是否会发生洪水</button>
+
+        <div style="margin-top:14px">
+          <div class="card-title" style="margin-bottom:8px">🌳 决策路径</div>
+          <div class="decision-path" id="decisionPath">
+            <span style="color:#90A4AE">预测后显示AI的推理路径...</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 讨论问题 -->
+    <div class="card" style="margin-top:16px;background:linear-gradient(135deg,#E8F5E9,#F1F8E9)">
+      <div class="card-title">💬 反思讨论问题</div>
+      <div style="font-size:13px;line-height:2;color:var(--text)">
+        <strong>1.</strong> 加入"气温"特征后，准确率有提升吗？为什么？<br>
+        <strong>2.</strong> 树深度设为10和设为3，哪个在<em>测试集</em>上表现更好？为什么？<br>
+        <strong>3.</strong> "假负例（漏报洪水）"和"假正例（误报洪水）"，哪个更危险？为什么？<br>
+        <strong>4.</strong> 如果训练数据中洪水样本很少，模型会出现什么问题？<br>
+        <strong>5.</strong> <em>Senior组</em>：什么是数据偏差？我们的数据集可能有哪些偏差？
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ===================== 数据集 =====================
+const RAW_DATA = (() => {
+  // 内嵌数据集（简化版，200条）
+  const rand = (seed) => {
+    let s = seed;
+    return () => {
+      s = (s * 9301 + 49297) % 233280;
+      return s / 233280;
+    };
+  };
+  const rng = rand(42);
+  const gauss = (mean, std) => {
+    const u = rng(), v = rng();
+    return mean + std * Math.sqrt(-2*Math.log(u)) * Math.cos(2*Math.PI*v);
+  };
+  const sigmoid = x => 1/(1+Math.exp(-x));
+  const clamp = (x,a,b) => Math.max(a,Math.min(b,x));
+
+  const data = [];
+  for (let i = 0; i < 400; i++) {
+    const rainfall_3day   = clamp(gauss(80,40), 0, 300);
+    const river_level     = clamp(gauss(3.5,1.5), 0.5, 10);
+    const soil_moisture   = clamp(gauss(55,20), 10, 100);
+    const upstream_flow   = clamp(gauss(200,100), 10, 800);
+    const historical_floods = Math.floor(rng()*6);
+    const elevation       = clamp(gauss(50,30), 5, 200);
+    const drainage_quality = Math.floor(rng()*10)+1;
+    const temp            = clamp(gauss(25,8), 5, 42);
+
+    let score = 0;
+    score += (rainfall_3day-80)/40 * 2.0;
+    score += (river_level-3.5)/1.5 * 1.8;
+    score += (soil_moisture-55)/20 * 0.8;
+    score += (upstream_flow-200)/100 * 1.2;
+    score += (historical_floods-2.5)/2 * 0.6;
+    score -= (elevation-50)/30 * 1.0;
+    score -= (drainage_quality-5.5)/2.5 * 0.7;
+    score += gauss(0,0.5);
+
+    const flood_prob = sigmoid(score);
+    const flood = rng() < flood_prob ? 1 : 0;
+
+    data.push({
+      rainfall_3day: Math.round(rainfall_3day*10)/10,
+      river_level:   Math.round(river_level*100)/100,
+      soil_moisture: Math.round(soil_moisture*10)/10,
+      upstream_flow: Math.round(upstream_flow*10)/10,
+      historical_floods,
+      elevation:     Math.round(elevation*10)/10,
+      drainage_quality,
+      temp:          Math.round(temp*10)/10,
+      flood
+    });
+  }
+  return data;
+})();
+
+// ===================== 决策树实现 =====================
+function gini(labels) {
+  if (!labels.length) return 0;
+  const cnt = {};
+  for (const l of labels) cnt[l] = (cnt[l]||0) + 1;
+  let g = 1;
+  for (const k in cnt) g -= (cnt[k]/labels.length)**2;
+  return g;
+}
+
+function bestSplit(data, features) {
+  let bestGain = -Infinity, bestFeat = null, bestThresh = null;
+  const n = data.length;
+  const parentGini = gini(data.map(d=>d.flood));
+
+  for (const feat of features) {
+    const vals = [...new Set(data.map(d=>d[feat]))].sort((a,b)=>a-b);
+    for (let i = 0; i < vals.length-1; i++) {
+      const thresh = (vals[i]+vals[i+1])/2;
+      const left  = data.filter(d=>d[feat]<=thresh);
+      const right = data.filter(d=>d[feat]>thresh);
+      if (!left.length || !right.length) continue;
+      const gain = parentGini - (left.length/n)*gini(left.map(d=>d.flood)) - (right.length/n)*gini(right.map(d=>d.flood));
+      if (gain > bestGain) {
+        bestGain = gain; bestFeat = feat; bestThresh = thresh;
+      }
+    }
+  }
+  return { feat: bestFeat, thresh: bestThresh, gain: bestGain };
+}
+
+function buildTree(data, features, depth, maxDepth, minLeaf) {
+  const labels = data.map(d=>d.flood);
+  const cnt1 = labels.filter(l=>l===1).length;
+  const pred = cnt1 >= labels.length/2 ? 1 : 0;
+
+  if (depth >= maxDepth || data.length <= minLeaf || new Set(labels).size === 1) {
+    return { leaf: true, pred, count: data.length, flood_count: cnt1 };
+  }
+
+  const {feat, thresh, gain} = bestSplit(data, features);
+  if (!feat || gain <= 0) {
+    return { leaf: true, pred, count: data.length, flood_count: cnt1 };
+  }
+
+  const left  = data.filter(d=>d[feat]<=thresh);
+  const right = data.filter(d=>d[feat]>thresh);
+
+  return {
+    leaf: false, feat, thresh, gain,
+    left:  buildTree(left,  features, depth+1, maxDepth, minLeaf),
+    right: buildTree(right, features, depth+1, maxDepth, minLeaf)
+  };
+}
+
+function predict(node, sample, path=[]) {
+  if (node.leaf) return { pred: node.pred, path };
+  const NAMES = {
+    rainfall_3day:'3日降雨量', river_level:'河流水位',
+    soil_moisture:'土壤湿度', upstream_flow:'上游流量',
+    historical_floods:'历史洪水次数', elevation:'海拔',
+    drainage_quality:'排水评分', temp:'气温'
+  };
+  const UNITS = {
+    rainfall_3day:'mm', river_level:'m', soil_moisture:'%',
+    upstream_flow:'m³/s', historical_floods:'次', elevation:'m',
+    drainage_quality:'分', temp:'°C'
+  };
+  const val = sample[node.feat];
+  const cond = val <= node.thresh;
+  const dir = cond ? '≤' : '>';
+  path.push({ feat: NAMES[node.feat], thresh: node.thresh, val, dir, unit: UNITS[node.feat]||'' });
+  return predict(cond ? node.left : node.right, sample, path);
+}
+
+// ===================== 特征重要性 =====================
+function calcImportance(node, importance={}) {
+  if (!node || node.leaf) return importance;
+  if (!importance[node.feat]) importance[node.feat] = 0;
+  importance[node.feat] += node.gain;
+  calcImportance(node.left, importance);
+  calcImportance(node.right, importance);
+  return importance;
+}
+
+// ===================== 全局状态 =====================
+let trainedTree = null;
+let trainedFeatures = [];
+let trainSet = [], testSet = [];
+
+function updateParam(id, valId, val, suffix='') {
+  document.getElementById(valId).textContent = val + suffix;
+}
+
+// ===================== 训练模型 =====================
+function trainModel() {
+  const checks = document.querySelectorAll('#featureList input[type="checkbox"]:checked');
+  const features = Array.from(checks).map(c=>c.value);
+
+  if (features.length === 0) {
+    alert('请至少选择一个特征！');
+    return;
+  }
+
+  const maxDepth = parseInt(document.getElementById('maxDepth').value);
+  const trainRatio = parseInt(document.getElementById('trainRatio').value) / 100;
+  const minLeaf = parseInt(document.getElementById('minLeaf').value);
+
+  // 显示训练动画
+  showTrainingAnim(() => {
+    // 打乱数据
+    const shuffled = [...RAW_DATA].sort(() => Math.random()-0.5);
+    const splitIdx = Math.floor(shuffled.length * trainRatio);
+    trainSet = shuffled.slice(0, splitIdx);
+    testSet  = shuffled.slice(splitIdx);
+
+    // 训练树
+    trainedTree = buildTree(trainSet, features, 0, maxDepth, minLeaf);
+    trainedFeatures = features;
+
+    // 计算准确率
+    const trainPreds = trainSet.map(d=>predict(trainedTree,d).pred);
+    const testPreds  = testSet.map(d=>predict(trainedTree,d).pred);
+
+    const trainAcc = trainPreds.filter((p,i)=>p===trainSet[i].flood).length / trainSet.length;
+    const testAcc  = testPreds.filter((p,i)=>p===testSet[i].flood).length / testSet.length;
+
+    // 混淆矩阵
+    let tp=0,tn=0,fp=0,fn=0;
+    for (let i=0;i<testSet.length;i++) {
+      const pred = testPreds[i], actual = testSet[i].flood;
+      if (pred===1&&actual===1) tp++;
+      else if (pred===0&&actual===0) tn++;
+      else if (pred===1&&actual===0) fp++;
+      else fn++;
+    }
+    const precision = tp+fp>0 ? tp/(tp+fp) : 0;
+    const recall    = tp+fn>0 ? tp/(tp+fn) : 0;
+
+    // 特征重要性
+    const importance = calcImportance(trainedTree);
+
+    updateResults({ trainAcc, testAcc, tp, tn, fp, fn, precision, recall, importance });
+    setupPredictPanel(features);
+  });
+}
+
+function showTrainingAnim(cb) {
+  const overlay = document.getElementById('trainingOverlay');
+  const bar = document.getElementById('trainBar');
+  const msg = document.getElementById('trainMsg');
+  overlay.classList.add('active');
+  bar.style.width = '0%';
+
+  const messages = ['🔍 分析特征数据...','🌳 构建决策树...','✂️ 修剪树枝...','📊 评估准确率...'];
+  let progress = 0;
+  let msgIdx = 0;
+  const interval = setInterval(() => {
+    progress += Math.random()*18 + 8;
+    if (progress > 100) progress = 100;
+    bar.style.width = progress + '%';
+    msg.textContent = messages[Math.min(msgIdx, messages.length-1)];
+    msgIdx++;
+    if (progress >= 100) {
+      clearInterval(interval);
+      setTimeout(() => {
+        overlay.classList.remove('active');
+        cb();
+      }, 400);
+    }
+  }, 250);
+}
+
+function updateResults({trainAcc, testAcc, tp, tn, fp, fn, precision, recall, importance}) {
+  // 准确率环
+  const pct = Math.round(testAcc*100);
+  document.getElementById('accNum').textContent = pct + '%';
+  const circ = 2 * Math.PI * 40;
+  const offset = circ * (1 - testAcc);
+  const ring = document.getElementById('ringFill');
+  ring.style.strokeDashoffset = offset;
+  let color = '#43A047';
+  if (pct < 60) color = '#E53935';
+  else if (pct < 70) color = '#FB8C00';
+  else if (pct < 90) color = '#1565C0';
+  else color = '#43A047';
+  ring.style.stroke = color;
+
+  // 等级
+  const gradeEl = document.getElementById('accGrade');
+  gradeEl.style.display = 'inline-block';
+  if (pct >= 90) { gradeEl.className='accuracy-grade grade-excellent'; gradeEl.textContent='🏆 优秀 (90%+)'; }
+  else if (pct >= 70) { gradeEl.className='accuracy-grade grade-good'; gradeEl.textContent='✅ 合格 (70-90%)'; }
+  else if (pct >= 60) { gradeEl.className='accuracy-grade grade-poor'; gradeEl.textContent='⚠️ 偏低 (60-70%)'; }
+  else { gradeEl.className='accuracy-grade grade-bad'; gradeEl.textContent='❌ 不合格 (<60%)'; }
+
+  document.getElementById('precVal').textContent   = Math.round(precision*100)+'%';
+  document.getElementById('recallVal').textContent  = Math.round(recall*100)+'%';
+  document.getElementById('trainAccVal').textContent = Math.round(trainAcc*100)+'%';
+  document.getElementById('sampleVal').textContent  = (tp+tn+fp+fn);
+
+  // 混淆矩阵
+  document.getElementById('cm-tp').textContent = tp;
+  document.getElementById('cm-tn').textContent = tn;
+  document.getElementById('cm-fp').textContent = fp;
+  document.getElementById('cm-fn').textContent = fn;
+
+  // 过拟合/欠拟合提示
+  const diff = trainAcc - testAcc;
+  document.getElementById('overfitWarn').style.display  = diff > 0.12 ? 'block' : 'none';
+  document.getElementById('underfitWarn').style.display = pct < 65 ? 'block' : 'none';
+
+  // 特征重要性
+  const NAMES = {
+    rainfall_3day:'☁️ 3日降雨量', river_level:'🌊 河流水位',
+    soil_moisture:'🌱 土壤湿度', upstream_flow:'💧 上游流量',
+    historical_floods:'📋 历史洪水', elevation:'⛰️ 海拔',
+    drainage_quality:'🏗️ 排水质量', temp:'🌡️ 气温'
+  };
+  const sorted = Object.entries(importance).sort((a,b)=>b[1]-a[1]);
+  const maxVal = sorted[0]?.[1] || 1;
+  const container = document.getElementById('importanceChart');
+  document.getElementById('importanceEmpty').style.display = 'none';
+  container.innerHTML = sorted.map(([feat, val]) => `
+    <div class="importance-bar-wrap">
+      <div class="importance-bar-label">
+        <span>${NAMES[feat]||feat}</span>
+        <span>${(val/maxVal*100).toFixed(0)}%</span>
+      </div>
+      <div class="importance-bar-bg">
+        <div class="importance-bar-fill" style="width:${(val/maxVal*100).toFixed(1)}%"></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ===================== 预测面板 =====================
+const FEAT_CONFIG = {
+  rainfall_3day:   { label:'☁️ 3日降雨量(mm)', min:0, max:300, step:5, def:80 },
+  river_level:     { label:'🌊 河流水位(m)',    min:0.5, max:10, step:0.1, def:3.5 },
+  soil_moisture:   { label:'🌱 土壤湿度(%)',    min:10, max:100, step:1, def:55 },
+  upstream_flow:   { label:'💧 上游流量(m³/s)', min:10, max:800, step:10, def:200 },
+  historical_floods:{ label:'📋 历史洪水次数', min:0, max:5, step:1, def:2 },
+  elevation:       { label:'⛰️ 海拔(m)',        min:5, max:200, step:5, def:50 },
+  drainage_quality:{ label:'🏗️ 排水评分(1-10)',min:1, max:10, step:1, def:5 },
+  temp:            { label:'🌡️ 气温(°C)',       min:5, max:42, step:1, def:25 }
+};
+
+function setupPredictPanel(features) {
+  document.getElementById('predictEmpty').style.display = 'none';
+  document.getElementById('predictPanel').style.display = 'block';
+  const ctrl = document.getElementById('predictControls');
+  ctrl.innerHTML = features.map(feat => {
+    const cfg = FEAT_CONFIG[feat];
+    return `
+      <div class="predict-input-group">
+        <label>${cfg.label}</label>
+        <input type="range" id="p_${feat}" min="${cfg.min}" max="${cfg.max}"
+          step="${cfg.step}" value="${cfg.def}"
+          oninput="document.getElementById('pv_${feat}').textContent=this.value">
+        <div class="val-display" id="pv_${feat}">${cfg.def}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function runPredict() {
+  if (!trainedTree) return;
+  const sample = {};
+  for (const feat of trainedFeatures) {
+    sample[feat] = parseFloat(document.getElementById('p_'+feat).value);
+  }
+
+  const {pred, path} = predict(trainedTree, sample, []);
+
+  const resultEl = document.getElementById('predictResult');
+  if (pred === 1) {
+    resultEl.className = 'predict-result predict-flood';
+    resultEl.innerHTML = '🚨 预测结果：<strong>将发生洪水！</strong><br><small>请立即启动预警程序</small>';
+  } else {
+    resultEl.className = 'predict-result predict-safe';
+    resultEl.innerHTML = '✅ 预测结果：<strong>暂时安全</strong><br><small>建议持续监测降雨量与水位</small>';
+  }
+
+  // 决策路径
+  const pathEl = document.getElementById('decisionPath');
+  pathEl.innerHTML = path.map((step, i) => `
+    <div class="path-step">
+      第${i+1}步：检查 <span>${step.feat}</span> = <span>${step.val}${step.unit}</span>
+      ${step.dir} <span>${step.thresh}${step.unit}</span>
+      → <span class="${step.dir==='≤'?'path-no':'path-yes'}">${step.dir==='≤'?'是':'否'}</span>
+    </div>
+  `).join('') + `<div style="margin-top:8px;font-weight:700;color:${pred?'var(--flood-color)':'var(--safe-color)'}">
+    🌳 最终判断：${pred?'⚠️ 洪水风险！':'✅ 安全'}
+  </div>`;
+}
+
+// ===================== 初始化 =====================
+document.querySelectorAll('.feature-item').forEach(item => {
+  item.addEventListener('click', function(e) {
+    if (e.target.tagName === 'INPUT') return;
+    const cb = this.querySelector('input[type="checkbox"]');
+    cb.checked = !cb.checked;
+    this.classList.toggle('selected', cb.checked);
+  });
+  const cb = item.querySelector('input[type="checkbox"]');
+  cb.addEventListener('change', function() {
+    item.classList.toggle('selected', this.checked);
+  });
+});
+</script>
+</body>
+</html>

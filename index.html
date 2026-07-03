@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 探索者课程 — 少儿AI课程体系</title>
+<style>
+.course-flood-btn {
+  display: inline-block;
+  margin-top: 20px;
+  padding: 10px 24px;
+  background-color: #5a4bda;
+  color: #fff;
+  text-decoration: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  transition: background-color 0.2s ease;
+}
+
+.course-flood-btn:hover {
+  background-color: #4a3cc0;
+}
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --purple-50: #EEEDFE; --purple-100: #CECBF6; --purple-600: #534AB7; --purple-800: #3C3489;
+    --teal-50: #E1F5EE; --teal-100: #9FE1CB; --teal-600: #0F6E56; --teal-800: #085041;
+    --coral-50: #FAECE7; --coral-100: #F5C4B3; --coral-600: #993C1D; --coral-800: #712B13;
+    --blue-50: #E6F1FB; --blue-100: #B5D4F4; --blue-600: #185FA5; --blue-800: #0C447C;
+    --amber-50: #FAEEDA; --amber-100: #FAC775; --amber-600: #854F0B; --amber-800: #633806;
+    --green-50: #EAF3DE; --green-100: #C0DD97; --green-600: #3B6D11; --green-800: #27500A;
+    --gray-50: #F1EFE8; --gray-100: #D3D1C7; --gray-600: #5F5E5A; --gray-800: #444441;
+    --font: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+  }
+  body { font-family: var(--font); background: #f8f7f4; color: #2C2C2A; line-height: 1.6; }
+
+  /* Hero */
+  .hero { background: var(--purple-800); color: white; padding: 64px 40px 56px; text-align: center; position: relative; overflow: hidden; }
+  .hero::before { content: ''; position: absolute; top: -40px; right: -60px; width: 300px; height: 300px; border-radius: 50%; background: rgba(255,255,255,0.05); }
+  .hero::after { content: ''; position: absolute; bottom: -80px; left: -40px; width: 240px; height: 240px; border-radius: 50%; background: rgba(255,255,255,0.04); }
+  .hero-badge { display: inline-block; background: rgba(255,255,255,0.15); border: 0.5px solid rgba(255,255,255,0.3); border-radius: 20px; padding: 4px 14px; font-size: 12px; margin-bottom: 20px; letter-spacing: 0.5px; }
+  .hero h1 { font-size: 38px; font-weight: 500; margin-bottom: 12px; }
+  .hero h1 span { color: #CECBF6; }
+  .hero p { font-size: 15px; color: rgba(255,255,255,0.75); max-width: 540px; margin: 0 auto 32px; }
+  .hero-stats { display: flex; justify-content: center; gap: 48px; }
+  .hero-stat { text-align: center; }
+  .hero-stat .num { font-size: 28px; font-weight: 500; color: white; }
+  .hero-stat .label { font-size: 12px; color: rgba(255,255,255,0.6); margin-top: 2px; }
+
+  /* Nav */
+  .nav-tabs { display: flex; gap: 0; border-bottom: 0.5px solid rgba(0,0,0,0.1); background: white; padding: 0 40px; overflow-x: auto; position: sticky; top: 0; z-index: 10; }
+  .nav-tab { padding: 14px 20px; font-size: 13px; cursor: pointer; border-bottom: 2px solid transparent; color: #888780; white-space: nowrap; transition: color 0.15s, border-color 0.15s; }
+  .nav-tab:hover { color: #534AB7; }
+  .nav-tab.active { color: #534AB7; border-bottom-color: #534AB7; font-weight: 500; }
+
+  /* Main */
+  .main { max-width: 960px; margin: 0 auto; padding: 40px 24px 80px; }
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* Section title */
+  .section-title { font-size: 20px; font-weight: 500; margin-bottom: 6px; }
+  .section-desc { font-size: 13px; color: #888780; margin-bottom: 32px; }
+
+  /* Design Principles */
+  .principles-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 40px; }
+  .principle-card { background: white; border: 0.5px solid rgba(0,0,0,0.1); border-radius: 12px; padding: 20px; }
+  .principle-icon { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; font-size: 18px; }
+  .principle-card h3 { font-size: 14px; font-weight: 500; margin-bottom: 6px; }
+  .principle-card p { font-size: 12px; color: #888780; line-height: 1.5; }
+
+  /* Age groups */
+  .age-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 40px; }
+  .age-card { background: white; border: 0.5px solid rgba(0,0,0,0.1); border-radius: 12px; padding: 24px; position: relative; overflow: hidden; }
+  .age-card::before { content: attr(data-age); position: absolute; right: -10px; top: -10px; font-size: 60px; font-weight: 500; opacity: 0.07; line-height: 1; }
+  .age-badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 500; margin-bottom: 12px; }
+  .age-card h3 { font-size: 15px; font-weight: 500; margin-bottom: 8px; }
+  .age-card p { font-size: 12px; color: #5F5E5A; line-height: 1.6; margin-bottom: 12px; }
+  .age-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .age-tag { font-size: 11px; padding: 2px 8px; border-radius: 4px; background: var(--gray-50); color: #5F5E5A; border: 0.5px solid rgba(0,0,0,0.08); }
+
+  /* Quest overview */
+  .quest-path { position: relative; padding: 20px 0; }
+  .quest-connector { position: absolute; left: 36px; top: 60px; bottom: 20px; width: 2px; background: repeating-linear-gradient(to bottom, #CECBF6 0, #CECBF6 6px, transparent 6px, transparent 12px); }
+  .quest-item { display: flex; gap: 20px; align-items: flex-start; margin-bottom: 28px; }
+  .quest-num { width: 72px; height: 72px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 500; flex-shrink: 0; border: 2px solid; position: relative; z-index: 1; }
+  .quest-body { flex: 1; background: white; border: 0.5px solid rgba(0,0,0,0.1); border-radius: 12px; padding: 20px 24px; }
+  .quest-body h3 { font-size: 15px; font-weight: 500; margin-bottom: 4px; }
+  .quest-meta { font-size: 12px; color: #888780; margin-bottom: 10px; }
+  .quest-body p { font-size: 13px; color: #5F5E5A; line-height: 1.6; margin-bottom: 12px; }
+  .quest-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .quest-tag { font-size: 11px; padding: 3px 9px; border-radius: 4px; font-weight: 500; }
+  .status-badge { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 20px; margin-left: 8px; vertical-align: middle; }
+
+  /* Full lesson plans */
+  .lesson-accordion { margin-bottom: 16px; border: 0.5px solid rgba(0,0,0,0.1); border-radius: 12px; overflow: hidden; background: white; }
+  .lesson-header { padding: 16px 20px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; }
+  .lesson-header h3 { font-size: 14px; font-weight: 500; }
+  .lesson-header .lesson-meta { font-size: 12px; color: #888780; }
+  .lesson-chevron { width: 20px; height: 20px; border-radius: 4px; display: flex; align-items: center; justify-content: center; transition: transform 0.2s; color: #888780; font-size: 10px; }
+  .lesson-body { padding: 0 20px; max-height: 0; overflow: hidden; transition: max-height 0.3s ease, padding 0.2s; }
+  .lesson-body.open { max-height: 2000px; padding: 0 20px 20px; }
+  .lesson-step { display: flex; gap: 12px; margin-bottom: 16px; }
+  .step-num { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 500; flex-shrink: 0; margin-top: 2px; }
+  .step-content h4 { font-size: 13px; font-weight: 500; margin-bottom: 4px; }
+  .step-content p { font-size: 12px; color: #5F5E5A; line-height: 1.6; }
+  .step-content ul { font-size: 12px; color: #5F5E5A; line-height: 1.8; padding-left: 16px; }
+  .divider { height: 0.5px; background: rgba(0,0,0,0.07); margin: 16px 0; }
+  .think-box { background: var(--purple-50); border: 0.5px solid #CECBF6; border-radius: 8px; padding: 14px 16px; margin: 12px 0; }
+  .think-box .think-label { font-size: 11px; font-weight: 500; color: var(--purple-600); margin-bottom: 6px; }
+  .think-box p { font-size: 12px; color: #3C3489; line-height: 1.6; }
+  .think-box ul { font-size: 12px; color: #3C3489; line-height: 1.8; padding-left: 16px; }
+
+  /* Assessment */
+  .assess-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .assess-card { background: white; border: 0.5px solid rgba(0,0,0,0.1); border-radius: 12px; padding: 20px; }
+  .assess-card h3 { font-size: 14px; font-weight: 500; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+  .assess-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .assess-card ul { font-size: 12px; color: #5F5E5A; line-height: 1.8; padding-left: 16px; }
+
+  /* Teacher guide */
+  .guide-section { background: white; border: 0.5px solid rgba(0,0,0,0.1); border-radius: 12px; padding: 24px; margin-bottom: 20px; }
+  .guide-section h3 { font-size: 15px; font-weight: 500; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 0.5px solid rgba(0,0,0,0.08); }
+  .guide-row { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 14px; }
+  .guide-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+  .guide-text h4 { font-size: 13px; font-weight: 500; margin-bottom: 3px; }
+  .guide-text p { font-size: 12px; color: #5F5E5A; line-height: 1.6; }
+  .q-list { list-style: none; padding: 0; }
+  .q-list li { font-size: 13px; color: #2C2C2A; padding: 10px 14px; background: var(--gray-50); border-radius: 8px; margin-bottom: 8px; border-left: 3px solid #CECBF6; line-height: 1.5; }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    .hero h1 { font-size: 26px; }
+    .hero-stats { gap: 24px; }
+    .age-grid { grid-template-columns: 1fr; }
+    .quest-connector { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+
+   <h1>AI 探索者 <span>少儿AI课程</span></h1>
+  <p>通过游戏化任务、真实世界问题与伦理思辨，让8-14岁孩子真正理解人工智能</p>
+  <div class="hero-stats">
+    <div class="hero-stat"><div class="num">6</div><div class="label">核心任务</div></div>
+    <div class="hero-stat"><div class="num">3</div><div class="label">年龄段</div></div>
+    <div class="hero-stat"><div class="num">30+</div><div class="label">课时</div></div>
+    <div class="hero-stat"><div class="num">5</div><div class="label">能力维度</div></div>
+  </div>
+</div>
+
+<div class="nav-tabs">
+  <div class="nav-tab active" onclick="showSection('overview')">课程概览</div>
+  <div class="nav-tab" onclick="showSection('quests')">任务地图</div>
+  <div class="nav-tab" onclick="showSection('lessons')">详细课程</div>
+  <div class="nav-tab" onclick="showSection('assess')">评估体系</div>
+  <div class="nav-tab" onclick="showSection('guide')">教师手册</div>
+</div>
+
+<div class="main">
+
+  <!-- 课程概览 -->
+  <div class="section active" id="overview">
+    <h2 class="section-title">课程设计理念</h2>
+    <p class="section-desc">参照 Google AI Quests 的核心设计原则，结合中国教育环境本地化改造</p>
+
+    <div class="principles-grid">
+      <div class="principle-card">
+        <div class="principle-icon" style="background: var(--purple-50); color: var(--purple-600);">⚡</div>
+        <h3>任务驱动</h3>
+        <p>每节课围绕一个真实世界挑战展开，孩子扮演"AI研究员"角色，通过完成任务习得知识</p>
+      </div>
+      <div class="principle-card">
+        <div class="principle-icon" style="background: var(--teal-50); color: var(--teal-600);">🌍</div>
+        <h3>真实问题</h3>
+        <p>所有任务对应真实的AI应用场景：防灾、医疗、环保、文化保护，让AI学习有意义</p>
+      </div>
+      <div class="principle-card">
+        <div class="principle-icon" style="background: var(--amber-50); color: var(--amber-600);">🎭</div>
+        <h3>伦理内嵌</h3>
+        <p>每个任务末尾设置开放性伦理问题，培养孩子对技术责任与人机关系的批判性思维</p>
+      </div>
+      <div class="principle-card">
+        <div class="principle-icon" style="background: var(--blue-50); color: var(--blue-600);">🧩</div>
+        <h3>动手实践</h3>
+        <p>无需编程基础，通过拖拽、分类、决策等可视化操作体验AI工作原理</p>
+      </div>
+      <div class="principle-card">
+        <div class="principle-icon" style="background: var(--coral-50); color: var(--coral-600);">💬</div>
+        <h3>对话升华</h3>
+        <p>配套家长/教师引导问题手册，将游戏体验转化为深度思考与家庭讨论</p>
+      </div>
+      <div class="principle-card">
+        <div class="principle-icon" style="background: var(--green-50); color: var(--green-600);">📈</div>
+        <h3>分层设计</h3>
+        <p>按年龄分为启蒙（8-10岁）、探索（11-12岁）、深潜（13-14岁）三个层次</p>
+      </div>
+    </div>
+
+    <h2 class="section-title">三个年龄层</h2>
+    <p class="section-desc">不同年龄段采用不同的认知深度与互动方式</p>
+    <div class="age-grid">
+      <div class="age-card" data-age="8">
+        <div class="age-badge" style="background: var(--teal-50); color: var(--teal-600);">8 - 10 岁 · 启蒙层</div>
+        <h3>AI 小探险家</h3>
+        <p>以童话世界为背景，通过"教机器人朋友做事"的直觉化操作，认识AI的基本概念——"喂数据"和"学规律"</p>
+        <div class="age-tags">
+          <span class="age-tag">图片分类</span>
+          <span class="age-tag">规律识别</span>
+          <span class="age-tag">数据收集</span>
+          <span class="age-tag">动手创作</span>
+        </div>
+      </div>
+      <div class="age-card" data-age="11">
+        <div class="age-badge" style="background: var(--purple-50); color: var(--purple-600);">11 - 12 岁 · 探索层</div>
+        <h3>AI 研究员</h3>
+        <p>围绕真实社会问题（洪水、疾病、濒危动物），完整体验"数据收集→模型训练→决策应用"全流程</p>
+        <div class="age-tags">
+          <span class="age-tag">数据质量</span>
+          <span class="age-tag">模型训练</span>
+          <span class="age-tag">结果评估</span>
+          <span class="age-tag">伦理判断</span>
+        </div>
+      </div>
+      <div class="age-card" data-age="13">
+        <div class="age-badge" style="background: var(--coral-50); color: var(--coral-600);">13 - 14 岁 · 深潜层</div>
+        <h3>AI 工程师</h3>
+        <p>深入算法偏见、隐私权衡、人机协作等议题，理解AI的社会影响，尝试设计自己的AI解决方案</p>
+        <div class="age-tags">
+          <span class="age-tag">算法偏见</span>
+          <span class="age-tag">隐私保护</span>
+          <span class="age-tag">可解释性</span>
+          <span class="age-tag">方案设计</span>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="section-title">五维能力框架</h2>
+    <p class="section-desc">课程围绕五个核心维度全面培养AI素养</p>
+    <div class="principles-grid" style="grid-template-columns: repeat(5, 1fr);">
+      <div class="principle-card" style="text-align: center;">
+        <div class="principle-icon" style="background: var(--blue-50); color: var(--blue-600); margin: 0 auto 12px;">🧠</div>
+        <h3>认知理解</h3>
+        <p>理解AI工作原理：数据、训练、预测</p>
+      </div>
+      <div class="principle-card" style="text-align: center;">
+        <div class="principle-icon" style="background: var(--teal-50); color: var(--teal-600); margin: 0 auto 12px;">🛠</div>
+        <h3>动手技能</h3>
+        <p>数据处理、模型评估、结果解读</p>
+      </div>
+      <div class="principle-card" style="text-align: center;">
+        <div class="principle-icon" style="background: var(--amber-50); color: var(--amber-600); margin: 0 auto 12px;">🔍</div>
+        <h3>批判思维</h3>
+        <p>识别偏见、评估可靠性、质疑假设</p>
+      </div>
+      <div class="principle-card" style="text-align: center;">
+        <div class="principle-icon" style="background: var(--coral-50); color: var(--coral-600); margin: 0 auto 12px;">⚖</div>
+        <h3>伦理素养</h3>
+        <p>隐私、公平、人机责任边界</p>
+      </div>
+      <div class="principle-card" style="text-align: center;">
+        <div class="principle-icon" style="background: var(--purple-50); color: var(--purple-600); margin: 0 auto 12px;">💡</div>
+        <h3>创新应用</h3>
+        <p>用AI思维解决真实生活问题</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 任务地图 -->
+  <div class="section" id="quests">
+    <h2 class="section-title">6大核心任务</h2>
+    <p class="section-desc">每个任务对应一个真实世界问题，孩子通过完成任务掌握AI核心概念</p>
+
+    <div class="quest-path">
+      <div class="quest-connector"></div>
+
+      <!-- Quest 1 -->
+      <div class="quest-item">
+        <div class="quest-num" style="background: var(--teal-50); color: var(--teal-600); border-color: var(--teal-100);">Q1</div>
+        <div class="quest-body">
+          <h3>雨林守护者 <span class="status-badge" style="background: var(--teal-50); color: var(--teal-600);">启蒙层</span></h3>
+          <div class="quest-meta">8-10岁 · 约2课时 · 核心概念：数据 &amp; 规律识别</div>
+          <p>热带雨林中的动物们在神秘消失。孩子需要训练一个"动物识别AI"，通过收集足迹、叫声等数据，帮助森林管理员找回失踪的动物朋友。</p>
+          <div class="quest-tags">
+            <span class="quest-tag" style="background: var(--teal-50); color: var(--teal-600);">图像分类</span>
+            <span class="quest-tag" style="background: var(--teal-50); color: var(--teal-600);">数据标注</span>
+            <span class="quest-tag" style="background: var(--gray-50); color: var(--gray-600);">伦理：AI 会伤害动物吗？</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quest 2 -->
+      <div class="quest-item">
+        <div class="quest-num" style="background: var(--teal-50); color: var(--teal-600); border-color: var(--teal-100);">Q2</div>
+        <div class="quest-body">
+          <h3>美食侦探 <span class="status-badge" style="background: var(--teal-50); color: var(--teal-600);">启蒙层</span></h3>
+          <div class="quest-meta">8-10岁 · 约2课时 · 核心概念：特征 &amp; 分类</div>
+          <p>机器人厨师的"味觉"出了故障，无法分辨好吃与不好吃！孩子们需要给食物"特征"打标签，教会机器人厨师如何理解人类的口味偏好。</p>
+          <div class="quest-tags">
+            <span class="quest-tag" style="background: var(--teal-50); color: var(--teal-600);">特征提取</span>
+            <span class="quest-tag" style="background: var(--teal-50); color: var(--teal-600);">偏好学习</span>
+            <span class="quest-tag" style="background: var(--gray-50); color: var(--gray-600);">伦理：AI 了解你的喜好是好事吗？</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quest 3 -->
+      <div class="quest-item">
+        <div class="quest-num" style="background: var(--purple-50); color: var(--purple-600); border-color: var(--purple-100);">Q3</div>
+        <div class="quest-body">
+          <h3>防洪先锋 <span class="status-badge" style="background: var(--purple-50); color: var(--purple-600);">探索层</span></h3>
+          <div class="quest-meta">11-12岁 · 约4课时 · 核心概念：数据质量 &amp; 模型训练（对标 Google AI Quests Q1）</div>
+          <p>村庄面临洪水威胁，孩子担任AI气象研究员，收集水位、降雨量、地形数据，训练洪水预测模型，为村民规划撤离路线。直接对标 Google AI Quests 真实科研项目。</p>
+          <div class="quest-tags">
+            <span class="quest-tag" style="background: var(--purple-50); color: var(--purple-600);">数据质量评估</span>
+            <span class="quest-tag" style="background: var(--purple-50); color: var(--purple-600);">模型训练与测试</span>
+            <span class="quest-tag" style="background: var(--purple-50); color: var(--purple-600);">准确率优化</span>
+            <span class="quest-tag" style="background: var(--gray-50); color: var(--gray-600);">伦理：谁该为AI错误负责？</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quest 4 -->
+      <div class="quest-item">
+        <div class="quest-num" style="background: var(--purple-50); color: var(--purple-600); border-color: var(--purple-100);">Q4</div>
+        <div class="quest-body">
+          <h3>濒危守卫 <span class="status-badge" style="background: var(--purple-50); color: var(--purple-600);">探索层</span></h3>
+          <div class="quest-meta">11-12岁 · 约4课时 · 核心概念：数据多样性 &amp; 泛化能力</div>
+          <p>用AI识别野外摄像机拍到的濒危动物。孩子发现：当只用某个地区的照片训练时，AI在其他地区识别率大幅下降——直接体验"数据偏见"的危害。</p>
+          <div class="quest-tags">
+            <span class="quest-tag" style="background: var(--purple-50); color: var(--purple-600);">数据多样性</span>
+            <span class="quest-tag" style="background: var(--purple-50); color: var(--purple-600);">泛化与过拟合</span>
+            <span class="quest-tag" style="background: var(--gray-50); color: var(--gray-600);">伦理：AI对不同群体公平吗？</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quest 5 -->
+      <div class="quest-item">
+        <div class="quest-num" style="background: var(--coral-50); color: var(--coral-600); border-color: var(--coral-100);">Q5</div>
+        <div class="quest-body">
+          <h3>文物修复师 <span class="status-badge" style="background: var(--coral-50); color: var(--coral-600);">深潜层</span></h3>
+          <div class="quest-meta">13-14岁 · 约5课时 · 核心概念：生成式AI &amp; 创意边界</div>
+          <p>残缺的敦煌壁画需要AI辅助修复。孩子需面对核心矛盾：让AI"补全"残缺内容，算是创作还是伪造？如何在保护文化遗产与人工干预之间找到平衡？</p>
+          <div class="quest-tags">
+            <span class="quest-tag" style="background: var(--coral-50); color: var(--coral-600);">生成式AI原理</span>
+            <span class="quest-tag" style="background: var(--coral-50); color: var(--coral-600);">风格迁移</span>
+            <span class="quest-tag" style="background: var(--coral-50); color: var(--coral-600);">真实性判断</span>
+            <span class="quest-tag" style="background: var(--gray-50); color: var(--gray-600);">伦理：AI创作的版权归谁？</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quest 6 -->
+      <div class="quest-item">
+        <div class="quest-num" style="background: var(--coral-50); color: var(--coral-600); border-color: var(--coral-100);">Q6</div>
+        <div class="quest-body">
+          <h3>医疗侦探 <span class="status-badge" style="background: var(--coral-50); color: var(--coral-600);">深潜层</span></h3>
+          <div class="quest-meta">13-14岁 · 约5课时 · 核心概念：医疗AI &amp; 隐私权衡（对标 Google AI Quests Q2）</div>
+          <p>训练一个用眼底照片诊断眼疾的AI。孩子必须面对：提高准确率需要更多患者数据，但获取数据会侵犯隐私；不同地区人群的数据分布不均带来的诊断偏差。</p>
+          <div class="quest-tags">
+            <span class="quest-tag" style="background: var(--coral-50); color: var(--coral-600);">医疗AI应用</span>
+            <span class="quest-tag" style="background: var(--coral-50); color: var(--coral-600);">隐私与准确率权衡</span>
+            <span class="quest-tag" style="background: var(--coral-50); color: var(--coral-600);">算法偏见</span>
+            <span class="quest-tag" style="background: var(--gray-50); color: var(--gray-600);">伦理：AI诊断错了谁来负责？</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 详细课程 -->
+  <div class="section" id="lessons">
+    <h2 class="section-title">课程详细设计</h2>
+    <p class="section-desc">以"防洪先锋"（Q3）为完整示例，展示每课的教学设计</p>
+
+    <div class="lesson-accordion">
+      <div class="lesson-header" onclick="toggleLesson(this)">
+        <div>
+          <h3>第1课：洪水为什么难以预测？（数据认知）</h3>
+          <div class="lesson-meta">45分钟 · 导入 + 数据探索</div>
+        </div>
+        <div class="lesson-chevron">▼</div>
+      </div>
+      <div class="lesson-body">
+        <div class="lesson-step">
+          <div class="step-num" style="background: var(--blue-50); color: var(--blue-600);">1</div>
+          <div class="step-content">
+            <h4>情境导入（10分钟）</h4>
+            <p>播放真实洪水预警新闻片段（脱敏），引入问题：<em>"如果提前1天知道洪水要来，人们能做什么？"</em></p>
+          </div>
+        </div>
+        <div class="lesson-step">
+          <div class="step-num" style="background: var(--blue-50); color: var(--blue-600);">2</div>
+          <div class="step-content">
+            <h4>数据大发现（20分钟）</h4>
+            <p>给出30张不同的"环境数据卡片"：水位高度、降雨量、地面硬度、气温、上游水坝状态……</p>
+            <ul>
+              <li>学生分组讨论：哪些数据和洪水有关？哪些没关系？</li>
+              <li>汇报分享，老师引导：发现"有用数据"和"噪声数据"的区别</li>
+              <li>引出关键词：<strong>特征 Feature</strong>、<strong>噪声 Noise</strong></li>
+            </ul>
+          </div>
+        </div>
+        <div class="lesson-step">
+          <div class="step-num" style="background: var(--blue-50); color: var(--blue-600);">3</div>
+          <div class="step-content">
+            <h4>数据质量挑战（10分钟）</h4>
+            <p>发现：部分数据卡片是"损坏"的（缺失值、明显错误值）。学生需要决定：<em>这条数据还能用吗？</em></p>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div class="think-box">
+          <div class="think-label">深度思考问题</div>
+          <ul>
+            <li>如果一个地区没有水位测量设备，这个地区的人就没有资格被AI保护吗？</li>
+            <li>数据是怎么被收集的？收集数据需要经过谁的同意？</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="lesson-accordion">
+      <div class="lesson-header" onclick="toggleLesson(this)">
+        <div>
+          <h3>第2课：教AI"看懂"洪水（模型训练）</h3>
+          <div class="lesson-meta">45分钟 · 模拟训练 + 测试</div>
+        </div>
+        <div class="lesson-chevron">▼</div>
+      </div>
+      <div class="lesson-body">
+        <div class="lesson-step">
+          <div class="step-num" style="background: var(--purple-50); color: var(--purple-600);">1</div>
+          <div class="step-content">
+            <h4>模拟训练（20分钟）</h4>
+            <p>使用简化版可视化AI训练工具（类 Teachable Machine），输入20组"历史数据"（含发生洪水/未发生洪水的标注），观察模型准确率变化。</p>
+            <ul>
+              <li>尝试一：只用3组数据训练 → 准确率很低</li>
+              <li>尝试二：加入更多数据 → 准确率提升</li>
+              <li>尝试三：加入"错误标注"数据 → 准确率反而下降</li>
+            </ul>
+          </div>
+        </div>
+        <div class="lesson-step">
+          <div class="step-num" style="background: var(--purple-50); color: var(--purple-600);">2</div>
+          <div class="step-content">
+            <h4>目标：达到90%准确率（15分钟）</h4>
+            <p>小组竞赛：哪组能最先将模型准确率调到90%以上？需要选择最有价值的特征组合。</p>
+          </div>
+        </div>
+        <div class="lesson-step">
+          <div class="step-num" style="background: var(--purple-50); color: var(--purple-600);">3</div>
+          <div class="step-content">
+            <h4>关键发现（10分钟）</h4>
+             <a href="./modules/flood_predictor/flood_predictor.html" target="_blank" class="course-flood-btn">
+              进入洪水防控模拟
+             
+            </a >
+            <p>老师揭示：即使达到90%准确率，仍有10%的预测是错误的。对于洪水预测，这10%意味着什么？</p>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div class="think-box">
+          <div class="think-label">深度思考问题</div>
+          <ul>
+            <li>准确率多少才够用？80%？95%？99%？这取决于什么？</li>
+            <li>"宁可多报，不可少报"——这个原则在AI预测中合理吗？</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="lesson-accordion">
+      <div class="lesson-header" onclick="toggleLesson(this)">
+        <div>
+          <h3>第3课：AI报警了，该怎么办？（决策与伦理）</h3>
+          <div class="lesson-meta">45分钟 · 模拟决策 + 伦理辩论</div>
+        </div>
+        <div class="lesson-chevron">▼</div>
+      </div>
+      <div class="lesson-body">
+        <div class="lesson-step">
+          <div class="step-num" style="background: var(--amber-50); color: var(--amber-600);">1</div>
+          <div class="step-content">
+            <h4>角色扮演决策（20分钟）</h4>
+            <p>孩子扮演"村长"：AI预报系统显示明天上午洪水概率85%，但撤离整个村庄需要巨大成本。该如何决策？</p>
+            <ul>
+              <li>情景A：全村撤离，但最终没有发生洪水</li>
+              <li>情景B：不撤离，洪水真的来了</li>
+              <li>情景C：只撤离部分区域，洪水淹了未撤离的地方</li>
+            </ul>
+<a href="https://b1a6e56acd6e469ea797c2195d281a8e.app.codebuddy.work" target="_blank" class="course-flood-btn" style="margin-top: 16px;">
+  进入洪水守护者小游戏
+</a >
+          </div>
+        </div>
+        <div class="lesson-step">
+          <div class="step-num" style="background: var(--amber-50); color: var(--amber-600);">2</div>
+          <div class="step-content">
+            <h4>伦理辩论（20分钟）</h4>
+            <p>核心问题：<em>在洪水预测这样的决策中，应该是AI还是人类做最终决定？</em></p>
+            <p>正方：AI数据客观，人类容易受情绪影响，应该让AI决定</p>
+            <p>反方：AI会犯错，责任不明确，关乎生命的决定必须由人类负责</p>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div class="think-box">
+          <div class="think-label">核心伦理问题（Google AI Quests 对标）</div>
+          <p>如果AI预测错误导致了损失，责任应该由谁来承担——开发AI的工程师？使用AI的政府？还是AI本身？</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="lesson-accordion">
+      <div class="lesson-header" onclick="toggleLesson(this)">
+        <div>
+          <h3>第4课：成为真正的AI研究员（整合与展示）</h3>
+          <div class="lesson-meta">45分钟 · 项目汇报 + 总结</div>
+        </div>
+        <div class="lesson-chevron">▼</div>
+      </div>
+      <div class="lesson-body">
+        <div class="lesson-step">
+          <div class="step-num" style="background: var(--teal-50); color: var(--teal-600);">1</div>
+          <div class="step-content">
+            <h4>小组展示（30分钟）</h4>
+            <p>每组汇报自己训练的洪水预测模型：选择了哪些特征？达到了多少准确率？如果真实部署，还需要解决什么问题？</p>
+          </div>
+        </div>
+        <div class="lesson-step">
+          <div class="step-num" style="background: var(--teal-50); color: var(--teal-600);">2</div>
+          <div class="step-content">
+            <h4>链接真实世界（10分钟）</h4>
+            <p>介绍 Google 洪水预测项目：目前在印度、孟加拉国等地每天发出数百万条预警。孩子所学的，正是真实AI工程师在做的事。</p>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div class="think-box">
+          <div class="think-label">课程总结</div>
+          <p>完成本任务后，孩子能回答：什么是训练数据？为什么数据质量比数量更重要？AI能替代人类做生死决定吗？</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 评估体系 -->
+  <div class="section" id="assess">
+    <h2 class="section-title">学习评估体系</h2>
+    <p class="section-desc">多维度、过程性评估，关注思维发展而非标准答案</p>
+
+    <div class="assess-grid">
+      <div class="assess-card">
+        <h3><span class="assess-dot" style="background: #378ADD;"></span>认知评估（30%）</h3>
+        <ul>
+          <li>能解释"AI是如何学习的"</li>
+          <li>能区分有用特征与噪声数据</li>
+          <li>理解准确率的含义与局限</li>
+          <li>知道训练数据与测试数据的区别</li>
+        </ul>
+      </div>
+      <div class="assess-card">
+        <h3><span class="assess-dot" style="background: #1D9E75;"></span>技能评估（25%）</h3>
+        <ul>
+          <li>能完成数据收集与标注任务</li>
+          <li>能判断数据质量问题</li>
+          <li>能操作训练工具并优化结果</li>
+          <li>能解读模型评估报告</li>
+        </ul>
+      </div>
+      <div class="assess-card">
+        <h3><span class="assess-dot" style="background: #BA7517;"></span>思维评估（25%）</h3>
+        <ul>
+          <li>能发现问题中的伦理困境</li>
+          <li>能从多角度分析AI应用风险</li>
+          <li>能对伦理问题给出有逻辑的观点</li>
+          <li>能质疑"AI一定更准确"的假设</li>
+        </ul>
+      </div>
+      <div class="assess-card">
+        <h3><span class="assess-dot" style="background: #D85A30;"></span>创新评估（20%）</h3>
+        <ul>
+          <li>能提出生活中可用AI解决的问题</li>
+          <li>能设计数据收集方案</li>
+          <li>能说明潜在风险与应对措施</li>
+          <li>展示汇报时表达清晰</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="guide-section" style="margin-top: 24px;">
+      <h3>成长档案袋（Portfolio）</h3>
+      <p style="font-size: 13px; color: #5F5E5A; margin-bottom: 16px;">每位孩子建立个人学习档案，记录每次任务的关键决策、伦理思考与反思</p>
+      <div class="guide-row">
+        <div class="guide-icon" style="background: var(--blue-50);">📋</div>
+        <div class="guide-text">
+          <h4>任务记录表</h4>
+          <p>记录每次任务的数据选择、模型结果和改进过程</p>
+        </div>
+      </div>
+      <div class="guide-row">
+        <div class="guide-icon" style="background: var(--purple-50);">💭</div>
+        <div class="guide-text">
+          <h4>伦理思考日志</h4>
+          <p>对每个伦理问题写下自己的观点（50-100字），记录随课程变化的思想轨迹</p>
+        </div>
+      </div>
+      <div class="guide-row">
+        <div class="guide-icon" style="background: var(--amber-50);">🌱</div>
+        <div class="guide-text">
+          <h4>AI创意提案</h4>
+          <p>课程最后提交一份"我想用AI解决的问题"方案，无需实现，重在思考完整性</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 教师手册 -->
+  <div class="section" id="guide">
+    <h2 class="section-title">教师 &amp; 家长指南</h2>
+    <p class="section-desc">帮助引导者将游戏体验升华为深度思考，无需编程或AI背景</p>
+
+    <div class="guide-section">
+      <h3>核心角色定位：做提问者，不做答题者</h3>
+      <div class="guide-row">
+        <div class="guide-icon" style="background: var(--teal-50);">✓</div>
+        <div class="guide-text">
+          <h4>应该做的</h4>
+          <p>对孩子的观点追问"为什么"；对不同意见不急于评判；让孩子自己找出矛盾；分享自己真实的困惑</p>
+        </div>
+      </div>
+      <div class="guide-row">
+        <div class="guide-icon" style="background: var(--coral-50);">✗</div>
+        <div class="guide-text">
+          <h4>不应该做的</h4>
+          <p>急于给出"正确答案"；对伦理问题下结论；替孩子完成实操任务；说"这个你还不需要理解"</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="guide-section">
+      <h3>分阶段引导问题库</h3>
+      <p style="font-size: 13px; color: #888780; margin-bottom: 16px;">在不同环节使用以下问题引导深度思考</p>
+      <p style="font-size: 12px; font-weight: 500; color: var(--purple-600); margin-bottom: 8px;">关于数据与训练</p>
+      <ul class="q-list">
+        <li>"如果训练数据全是晴天的，AI预测下雨会准确吗？"</li>
+        <li>"谁来决定一条数据是'正确的'？这个决定可能有偏见吗？"</li>
+        <li>"数据越多越好，对吗？什么情况下多数据反而有害？"</li>
+      </ul>
+      <p style="font-size: 12px; font-weight: 500; color: var(--purple-600); margin-bottom: 8px; margin-top: 16px;">关于预测与决策</p>
+      <ul class="q-list">
+        <li>"AI说有85%可能会发生洪水，这意味着有多少概率是错的？"</li>
+        <li>"预测错了（虚报/漏报）哪种错误更严重？为什么？"</li>
+        <li>"当专家和AI意见不同时，你会听谁的？"</li>
+      </ul>
+      <p style="font-size: 12px; font-weight: 500; color: var(--purple-600); margin-bottom: 8px; margin-top: 16px;">关于公平与责任</p>
+      <ul class="q-list">
+        <li>"如果AI对某个地区的人预测总是不准，这公平吗？"</li>
+        <li>"AI犯错了，是工程师、公司、政府还是AI的错？"</li>
+        <li>"你愿意把关于自己的数据提供给AI吗？在什么条件下？"</li>
+      </ul>
+      <p style="font-size: 12px; font-weight: 500; color: var(--purple-600); margin-bottom: 8px; margin-top: 16px;">关于未来与创新</p>
+      <ul class="q-list">
+        <li>"你的城市/小区有什么问题，可以用AI解决？"</li>
+        <li>"如果你是AI工程师，你想做什么项目？为什么？"</li>
+        <li>"AI让你最兴奋的是什么？最担心的是什么？"</li>
+      </ul>
+    </div>
+
+    <div class="guide-section">
+      <h3>推荐课程配套工具（免费）</h3>
+      <div class="guide-row">
+        <div class="guide-icon" style="background: var(--blue-50);">🤖</div>
+        <div class="guide-text">
+          <h4>Google Teachable Machine</h4>
+          <p>teachablemachine.withgoogle.com — 无需编程的图像/声音分类训练，非常适合 Q1~Q4 的模型训练体验</p>
+        </div>
+      </div>
+      <div class="guide-row">
+        <div class="guide-icon" style="background: var(--teal-50);">🎮</div>
+        <div class="guide-text">
+          <h4>Google AI Quests（原版）</h4>
+          <p>research.google/ai-quests — 英文原版游戏，可作为进阶体验（建议13岁+、有英语基础的学生）</p>
+        </div>
+      </div>
+      <div class="guide-row">
+        <div class="guide-icon" style="background: var(--amber-50);">🧪</div>
+        <div class="guide-text">
+          <h4>AI 体验馆（腾讯）</h4>
+          <p>ai.tencent.com/ailab — 中文界面的AI演示工具，适合演示人脸识别、语音识别等日常场景</p>
+        </div>
+      </div>
+      <div class="guide-row">
+        <div class="guide-icon" style="background: var(--purple-50);">📚</div>
+        <div class="guide-text">
+          <h4>Day of AI（MIT）</h4>
+          <p>dayofai.org — MIT 开放课程，含完整教案和活动材料，适合教师备课参考</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function toggleLesson(header) {
+  const body = header.nextElementSibling;
+  const chevron = header.querySelector('.lesson-chevron');
+  const isOpen = body.classList.contains('open');
+  document.querySelectorAll('.lesson-body').forEach(b => b.classList.remove('open'));
+  document.querySelectorAll('.lesson-chevron').forEach(c => c.style.transform = '');
+  if (!isOpen) {
+    body.classList.add('open');
+    chevron.style.transform = 'rotate(180deg)';
+  }
+}
+</script>
+
+</body>
+</html>
